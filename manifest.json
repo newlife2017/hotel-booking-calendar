@@ -1,0 +1,11 @@
+{
+  "name": "酒店订房日历",
+  "appid": "",
+  "description": "手边酒店订房日历离线示例",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "vueVersion": "3",
+  "uniStatistics": { "enable": false },
+  "mp-weixin": { "appid": "", "usingComponents": true },
+  "h5": { "router": { "mode": "hash" } }
+}

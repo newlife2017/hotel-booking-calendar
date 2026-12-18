@@ -1,0 +1,10 @@
+{
+  "pages": [
+    { "path": "pages/index/index", "style": { "navigationBarTitleText": "酒店订房日历" } }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#faf8f1",
+    "backgroundColor": "#faf8f1"
+  }
+}
