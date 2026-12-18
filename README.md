@@ -1,6 +1,8 @@
 # 酒店订房日历 · uni-app / Vue 3
 
-元旦当晚满房，客人能不能订 12 月 31 日这一晚？能。如果干脆禁用元旦那一格，客人连退房的日子都选不了。
+![选一晚、满房那天退房、跨满房夜时的提示](docs/preview.png)
+
+同一间房，19 日住一晚是 368 元，多住一晚合计 656 元。21 日晚上客满，选这天退房照样能订。改到 22 日退房，页面就会指出缺房的是 21 日晚上。[怎么试这三种情况](docs/README.md)
 
 [在线试选日期和调房量](https://www.shoubianjiudian.com/tool/booking-calendar/) · [组件参数和用法](uni_modules/shoubian-booking-calendar/readme.md) · [测试用例](tests/stay.test.mjs)
 
@@ -9,6 +11,8 @@
 ## 跑一下
 
 用 HBuilderX 导入本目录，打开 `pages/index/index.vue`，运行到浏览器。示例从今天开始模拟 90 天的房价，选中明天起的两晚。试着多住一晚，再把离店日改回来。运行到微信开发者工具时按自己的项目填写 AppID。
+
+再点示例页底部的「试试订两间房」。这里换了一套配色，弹出连续几个月的日历。试着跨过「仅剩 1 间」的那一晚，或者多选到第 4 晚，看提示会不会说清哪天可以退房。
 
 已有 uni-app Vue 3 项目，只需复制 `uni_modules/shoubian-booking-calendar`。默认开启 easycom 时可直接使用。
 
@@ -33,6 +37,8 @@ const days = {
 ## 只想看看怎么算
 
 [计价函数](uni_modules/shoubian-booking-calendar/lib/stay.js)可以单独拿出来用。用 Node.js 22 在项目根目录执行 `node --test tests/*.test.mjs`，检查跨月、闰日、满房和缺数据等情况。
+
+v1.1.0 可用 `rooms` 设间数、`maxNights` 限制连住天数、`badges` 标日期。默认仍选一间房，按月翻页。Chrome、Safari 的 H5 已在 375 像素宽度下试过。微信小程序已编译，尚未做手机端验收。
 
 网页预览和示例工程共用选期计价逻辑。网页里调库存和分享算例的按钮是给演示用的。实际订单交给服务端核对房价与库存，前端选好日期不会锁房。
 
