@@ -2,23 +2,23 @@
   "id": "shoubian-booking-calendar",
   "name": "shoubian-booking-calendar",
   "displayName": "酒店订房日历 · 每晚房价与连住校验",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "author": "手边酒店",
   "license": "MIT",
   "description": "适用于 uni-app Vue 3 的酒店、民宿选房日历。支持跨月选期、逐晚计价和满房日离店，无需联网。",
   "keywords": ["酒店", "民宿", "订房日历", "房价", "日期选择器"],
-  "repository": "https://gitee.com/wenchinaa/hotel-booking-calendar",
-  "engines": { "HBuilderX": ">=4.0.0" },
+  "repository": "",
+  "engines": { "HBuilderX": ">=5.34.0", "uni-app": "^5.34" },
   "dcloudext": {
     "type": "component-vue",
     "sale": { "regular": { "price": "0.00" }, "sourcecode": { "price": "0.00" } },
     "contact": { "qq": "" },
-    "declaration": { "ads": "无", "data": "无", "permissions": "无" },
+    "declaration": { "ads": "无", "data": "插件不采集任何数据", "permissions": "无" },
     "npmurl": "",
-    "darkmode": "n",
-    "i18n": "n",
-    "widescreen": "-"
+    "darkmode": "x",
+    "i18n": "x",
+    "widescreen": "-", "vapor": "-"
   },
   "uni_modules": {
     "dependencies": [],
@@ -27,10 +27,10 @@
       "cloud": { "tcb": "-", "aliyun": "-", "alipay": "-" },
       "client": {
         "uni-app": {
-          "vue": { "vue2": "n", "vue3": "y" },
-          "web": { "safari": "-", "chrome": "-" },
+          "vue": { "vue2": "x", "vue3": "√" },
+          "web": { "safari": "√", "chrome": "√" },
           "app": { "vue": "-", "nvue": "-", "android": "-", "ios": "-", "harmony": "-" },
-          "mp": { "weixin": "y", "alipay": "-", "toutiao": "-", "baidu": "-", "kuaishou": "-", "jd": "-", "harmony": "-", "qq": "-", "lark": "-" },
+          "mp": { "weixin": "-", "alipay": "-", "toutiao": "-", "baidu": "-", "kuaishou": "-", "jd": "-", "harmony": "-", "qq": "-", "lark": "-" },
           "quickapp": { "huawei": "-", "union": "-" }
         }
       }
