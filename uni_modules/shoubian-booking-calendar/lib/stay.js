@@ -12,29 +12,36 @@ export function dateKey(day) {
   return new Date(day * DAY).toISOString().slice(0, 10)
 }
 
-export function nightStatus(days, key) {
+export function nightStatus(days, key, rooms = 1) {
+  if (!Number.isSafeInteger(rooms) || rooms < 1) return 'invalid_rooms'
   if (!days || !Object.prototype.hasOwnProperty.call(days, key)) return 'missing'
   const night = days[key]
   if (!night || !Number.isSafeInteger(night.stock) || night.stock < 0 ||
       !Number.isSafeInteger(night.price) || night.price < 0) return 'invalid_day'
-  return night.stock === 0 ? 'sold_out' : ''
+  if (night.stock === 0) return 'sold_out'
+  return night.stock < rooms ? 'insufficient_stock' : ''
 }
 
-// 一个房型、一间房。仅计入住日起到离店前一晚的房费，金额统一为分。
-export function quote(days, start, end) {
+// 同一房型按晚比较剩余间数。离店日不占房，单价和总价均为分。
+export function quote(days, start, end, options = {}) {
+  const { rooms = 1, maxNights = 0 } = options || {}
   const from = dayNumber(start)
   const to = dayNumber(end)
   const fail = (reason, date = '', nights = 0) => ({ ok: false, nights, total: 0, reason, date })
   if (!Number.isFinite(from) || !Number.isFinite(to)) return fail('invalid_date')
   if (to <= from) return fail('invalid_range')
 
+  const nights = to - from
+  if (!Number.isSafeInteger(rooms) || rooms < 1) return fail('invalid_rooms', '', nights)
+  if (!Number.isSafeInteger(maxNights) || maxNights < 0) return fail('invalid_max_nights', '', nights)
+  if (maxNights && nights > maxNights) return fail('max_nights', dateKey(from + maxNights), nights)
   let total = 0
   for (let day = from; day < to; day++) {
     const key = dateKey(day)
-    const reason = nightStatus(days, key)
-    if (reason) return fail(reason, key, to - from)
-    total += days[key].price
-    if (!Number.isSafeInteger(total)) return fail('invalid_day', key, to - from)
+    const reason = nightStatus(days, key, rooms)
+    if (reason) return fail(reason, key, nights)
+    total += days[key].price * rooms
+    if (!Number.isSafeInteger(total)) return fail('invalid_day', key, nights)
   }
-  return { ok: true, nights: to - from, total, reason: '', date: '' }
+  return { ok: true, nights, total, reason: '', date: '' }
 }
