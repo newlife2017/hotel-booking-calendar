@@ -86,3 +86,49 @@ test('按周日开头排格，标出今天、过去日期和选定区间', () =>
   assert.match(grid.cells[32].styleName, /between/)
   assert.equal(grid.cells[32].caption, '¥265.59')
 })
+
+test('同一房型订两间逐晚比较余量，离店日即使剩一间也能退房', () => {
+  const interval = {
+    '2026-12-30': { price: 19990, stock: 2 },
+    '2026-12-31': { price: 26559, stock: 4 },
+    '2027-01-01': { price: 40000, stock: 1 }
+  }
+  assert.deepEqual(quote(interval, '2026-12-30', '2027-01-01', { rooms: 2 }), {
+    ok: true, nights: 2, total: 93098, reason: '', date: ''
+  })
+  assert.deepEqual(quote(interval, '2026-12-30', '2027-01-02', { rooms: 2 }), {
+    ok: false, nights: 3, total: 0, reason: 'insufficient_stock', date: '2027-01-01'
+  })
+  assert.equal(quote(days, '2027-01-01', '2027-01-02', { rooms: 2 }).reason, 'sold_out')
+})
+
+test('单间默认值保留三参数行为，最大晚数含上限，0 表示不限', () => {
+  const a = '2026-12-30', b = '2027-01-01'
+  const original = quote(days, a, b)
+  assert.deepEqual(quote(days, a, b, { rooms: 1, maxNights: 0 }), original)
+  assert.deepEqual(quote(days, a, b, { maxNights: 2 }), original)
+  assert.deepEqual(quote(days, a, b, { maxNights: 1 }), {
+    ok: false, nights: 2, total: 0, reason: 'max_nights', date: '2026-12-31'
+  })
+})
+
+test('拒绝零间、非法晚数和多间房费溢出', () => {
+  const check = options => quote(days, '2026-12-30', '2026-12-31', options)
+  for (const rooms of [0, -1, 1.5, null, '2', Infinity]) assert.equal(check({ rooms }).reason, 'invalid_rooms')
+  for (const maxNights of [-1, 1.1, null, '3', NaN]) assert.equal(check({ maxNights }).reason, 'invalid_max_nights')
+  const overflow = { '2026-12-30': { price: Number.MAX_SAFE_INTEGER, stock: 2 } }
+  assert.equal(quote(overflow, '2026-12-30', '2026-12-31', { rooms: 2 }).reason, 'invalid_day')
+})
+
+test('选期校验和网格提示一致，日期角标不改变房态', () => {
+  const a = '2026-12-30', b = '2026-12-31', c = '2027-01-01'
+  const options = { rooms: 2, badges: { [b]: '仅剩1间' } }
+  const grid = monthGrid(monthOf(a), days, a, '', '', options)
+  const cell = grid.cells.find(item => item.key === b)
+  assert.equal(cell.badge, '仅剩1间')
+  assert.equal(cell.caption, '余1间')
+  assert.equal(pickDate(days, '', '', b, options).reason, 'insufficient_stock')
+  assert.equal(pickDate(days, a, '', b, options).total, 39980)
+  assert.equal(pickDate(days, a, '', c, options).reason, 'insufficient_stock')
+  assert.equal(pickDate(days, a, '', c, { maxNights: 1 }).reason, 'max_nights')
+})
