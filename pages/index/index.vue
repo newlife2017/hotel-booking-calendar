@@ -11,13 +11,21 @@
       <button class="try" @tap="again">从{{ beginText }}开始选</button>
     </view>
     <view class="credit">手边酒店 · 离线演示，不会下单或扣款</view>
+
+    <button class="more" @tap="open = true">试试订两间房 · 最多连住三晚</button>
+    <shoubian-booking-calendar
+      v-model="groupStay" v-model:visible="open" popup scrollable
+      :days="groupDays" :today="today" :rooms="2" :max-nights="3" :badges="badges"
+      primary-color="#335479" range-color="#e1edf9" @change="groupResult"
+    />
+    <view v-if="receipt" class="receipt">{{ receipt }}</view>
   </view>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { dateKey, dayNumber } from '../../uni_modules/shoubian-booking-calendar/lib/stay.js'
-import { localDate, shortDate } from '../../uni_modules/shoubian-booking-calendar/lib/calendar.js'
+import { localDate, shortDate, yuan } from '../../uni_modules/shoubian-booking-calendar/lib/calendar.js'
 
 const today = localDate()
 const origin = dayNumber(today)
@@ -38,6 +46,18 @@ for (let i = 0; i < 90; i++) {
   }
 }
 const stay = ref({ start: begin, end: dateKey(origin + 3) })
+
+// 弹窗示例另用一组房态，调整间数不会改变上方单间日历。
+const open = ref(false)
+const groupStay = ref({ start: '', end: '' })
+const receipt = ref('')
+const scarce = dateKey(origin + 2)
+const groupDays = { ...days, [scarce]: { ...days[scarce], stock: 1 } }
+const badges = { [begin]: '特惠', [scarce]: '仅剩1间' }
+
+function groupResult({ start, end, nights, total }) {
+  receipt.value = shortDate(start) + '至' + shortDate(end) + '，两间住' + nights + '晚，共' + yuan(total)
+}
 
 function again() {
   stay.value = { start: begin, end: '' }
@@ -60,4 +80,7 @@ function again() {
 .try { color: #fff; background: #096855; font-size: 26rpx; line-height: 72rpx; border-radius: 36rpx; }
 .try::after { border: 0; }
 .credit { margin-top: 30rpx; text-align: center; font-size: 22rpx; color: #697972; }
+.more { margin-top: 30rpx; font-size: 26rpx; line-height: 72rpx; background: #e1edf9; color: #335479; border-radius: 36rpx; }
+.more::after { border: 0; }
+.receipt { margin-top: 12rpx; font-size: 25rpx; text-align: center; color: #335479; }
 </style>
